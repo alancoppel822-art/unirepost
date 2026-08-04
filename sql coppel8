@@ -1,0 +1,282 @@
+-- ============================================
+--alan jesus portillo bernal. 03/08/2026
+-- ============================================
+-- tabla centroTrabajo copel8
+CREATE TABLE centroTrabajo (
+    noCentro INT PRIMARY KEY,
+    nombreCentro VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(50) NOT NULL
+);
+
+-- tabla puestos coppel8
+CREATE TABLE puestos (
+    noPuesto INT PRIMARY KEY,
+    puesto VARCHAR(50) NOT NULL,
+    descripcion TEXT
+);
+-- Tabla empleados
+CREATE TABLE empleados (
+    numero_empleado INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL,
+    apellido_paterno VARCHAR(50) NOT NULL,
+    apellido_materno VARCHAR(50) NOT NULL,
+    fecha_nacimiento DATE NOT NULL, 
+    rfc VARCHAR(13) NOT NULL UNIQUE,
+    centro_trabajo INT NOT NULL,  
+    puesto INT NOT NULL,  
+    descripcion_puesto TEXT,
+    directivo BIT DEFAULT 0 NOT NULL,
+    CONSTRAINT FK_empleados_centroTrabajo FOREIGN KEY (centro_trabajo) 
+        REFERENCES centroTrabajo(noCentro),
+    CONSTRAINT FK_empleados_puestos FOREIGN KEY (puesto) 
+        REFERENCES puestos(noPuesto)
+);
+-- 3. TABLA DIRECTIVOS
+
+CREATE TABLE directivos (
+    numero_empleado INT PRIMARY KEY,
+    numero_centro_supervisa INT NOT NULL,  
+    prestacion_combustible BIT DEFAULT 0 NOT NULL,
+    CONSTRAINT FK_directivos_empleados FOREIGN KEY (numero_empleado) 
+        REFERENCES empleados(numero_empleado),
+    CONSTRAINT FK_directivos_centroTrabajo FOREIGN KEY (numero_centro_supervisa) 
+        REFERENCES centroTrabajo(noCentro)
+);
+--  ÍNDICES PARA RENDIMIENTO
+
+CREATE INDEX IX_empleados_centro_trabajo ON empleados(centro_trabajo);
+CREATE INDEX IX_empleados_puesto ON empleados(puesto);
+CREATE INDEX IX_empleados_directivo ON empleados(directivo);
+CREATE INDEX IX_directivos_centro_supervisa ON directivos(numero_centro_supervisa);
+
+
+-- catálogo de puestos
+INSERT INTO puestos (noPuesto, puesto, descripcion) VALUES 
+(000201, 'Tiendas Ángel Flores Ropa', 'Venta de ropa en tiendas Ángel Flores'),
+(000202, 'Tiendas Ángel Flores Muebles', 'Venta de muebles en tiendas Ángel Flores'),
+(000203, 'Tiendas Ángel Flores Cajas', 'Venta de cajas en tiendas Ángel Flores'),
+(049001, 'La Primavera Ropa', 'Venta de ropa en tiendas La Primavera'),
+(049002, 'La Primavera Muebles', 'Venta de muebles en tiendas La Primavera'),
+(049003, 'La Primavera Cajas', 'Venta de cajas en tiendas La Primavera');
+
+
+-- centros de trabajo
+INSERT INTO centroTrabajo (noCentro, nombreCentro, ciudad) VALUES 
+(1, 'Tiendas Ángel Flores Ropa', 'Culiacán'),
+(2, 'Tiendas Ángel Flores Muebles', 'Culiacán'),
+(3, 'Tiendas Ángel Flores Cajas', 'Culiacán'),
+(4, 'La Primavera Ropa', 'Culiacán'),
+(5, 'La Primavera Muebles', 'Culiacán'),
+(6, 'La Primavera Cajas', 'Culiacán');
+
+go
+-- GENERAR RFC 
+DROP FUNCTION IF EXISTS dbo.GenerarRFC;
+GO
+
+CREATE FUNCTION dbo.GenerarRFC(
+    @nombre VARCHAR(50),
+    @apellidoPaterno VARCHAR(50),
+    @apellidoMaterno VARCHAR(50),
+    @fechaNacimiento DATE
+)
+RETURNS VARCHAR(13)
+AS
+BEGIN
+    DECLARE @rfc VARCHAR(13);
+    DECLARE @letras VARCHAR(4);
+    DECLARE @year VARCHAR(2);
+    DECLARE @month VARCHAR(2);
+    DECLARE @day VARCHAR(2);
+    DECLARE @homoclave VARCHAR(3);
+    
+    -- Limpiar caracteres especiales y mayúsculas
+    SET @apellidoPaterno = UPPER(REPLACE(REPLACE(REPLACE(REPLACE(@apellidoPaterno, 'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'));
+    SET @apellidoPaterno = REPLACE(REPLACE(@apellidoPaterno, 'Ú', 'U'), 'Ñ', 'X');
+    SET @apellidoMaterno = UPPER(REPLACE(REPLACE(REPLACE(REPLACE(@apellidoMaterno, 'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'));
+    SET @apellidoMaterno = REPLACE(REPLACE(@apellidoMaterno, 'Ú', 'U'), 'Ñ', 'X');
+    SET @nombre = UPPER(REPLACE(REPLACE(REPLACE(REPLACE(@nombre, 'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'));
+    SET @nombre = REPLACE(REPLACE(@nombre, 'Ú', 'U'), 'Ñ', 'X');
+    
+    -- 1ra letra apellidoP
+    SET @letras = LEFT(@apellidoPaterno, 1);
+    
+    -- 1ra vocal interna del apellido paterno
+    DECLARE @pos INT = 2;
+    DECLARE @vocal CHAR(1) = NULL;
+    
+    WHILE @pos <= LEN(@apellidoPaterno) AND @vocal IS NULL
+    BEGIN
+        IF SUBSTRING(@apellidoPaterno, @pos, 1) IN ('A','E','I','O','U')
+            SET @vocal = SUBSTRING(@apellidoPaterno, @pos, 1);
+        SET @pos = @pos + 1;
+    END
+    
+    -- Si no encontró vocal, usar 'X'
+    IF @vocal IS NULL
+        SET @vocal = 'X';
+    
+    SET @letras = @letras + @vocal;
+    
+    -- 1ra letra del apellidoM
+    IF LEN(@apellidoMaterno) > 0
+        SET @letras = @letras + LEFT(@apellidoMaterno, 1);
+    ELSE
+        SET @letras = @letras + 'X';
+    
+    -- Primera letra del nombre
+    SET @letras = @letras + LEFT(@nombre, 1);
+    
+    -- Obtener fecha (AAMMDD)
+    SET @year = RIGHT(YEAR(@fechaNacimiento), 2);
+    SET @month = RIGHT('0' + CAST(MONTH(@fechaNacimiento) AS VARCHAR), 2);
+    SET @day = RIGHT('0' + CAST(DAY(@fechaNacimiento) AS VARCHAR), 2);
+    
+    --  Generar homoclave simple
+    DECLARE @nombreCompleto VARCHAR(150);
+    SET @nombreCompleto = @apellidoPaterno + @apellidoMaterno + @nombre;
+    SET @homoclave = RIGHT(@nombreCompleto, 3);
+    
+    -- Si la homoclave tiene menos de 3 caracteres, rellenar con 'X'
+    SET @homoclave = REPLACE(@homoclave, ' ', 'X');
+    WHILE LEN(@homoclave) < 3
+        SET @homoclave = @homoclave + 'X';
+    
+    -- 4. Construir RFC completo
+    SET @rfc = @letras + @year + @month + @day + @homoclave;
+    
+    -- Verificar que no sea NULL
+    IF @rfc IS NULL OR LEN(@rfc) < 13
+        SET @rfc = 'XXXX' + @year + @month + @day + '000';
+    
+    RETURN @rfc;
+END;
+GO
+-- TRIGGER PARA GENERAR RFC AUTOMÁTICAMENTE ANTES DE INSERTAR
+CREATE TRIGGER trg_empleados_rfc
+ON empleados
+INSTEAD OF INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    INSERT INTO empleados (
+        nombre,
+        apellido_paterno,
+        apellido_materno,
+        fecha_nacimiento,
+        rfc,
+        centro_trabajo,
+        puesto,
+        descripcion_puesto,
+        directivo
+    )
+    SELECT 
+        i.nombre,
+        i.apellido_paterno,
+        i.apellido_materno,
+        i.fecha_nacimiento,
+        CASE 
+            WHEN i.rfc IS NULL OR i.rfc = '' 
+            THEN dbo.GenerarRFC(i.nombre, i.apellido_paterno, i.apellido_materno, i.fecha_nacimiento)
+            ELSE i.rfc
+        END,
+        i.centro_trabajo,
+        i.puesto,
+        i.descripcion_puesto,
+        i.directivo
+    FROM inserted i;
+END;
+GO
+-- ejemplos empleados
+INSERT INTO empleados (
+    nombre, 
+    apellido_paterno, 
+    apellido_materno, 
+    fecha_nacimiento, 
+    rfc, 
+    centro_trabajo, 
+    puesto, 
+    descripcion_puesto, 
+    directivo
+) VALUES 
+-- Empleado 1: Gerente en Tiendas Ángel Flores Ropa
+(
+    'Paco', 
+    'puentes', 
+    'largos', 
+    '1980-03-15', 
+    dbo.GenerarRFC('Paco', 'puentes', 'largos', '1980-03-15'),  -- RFC autogenerado
+    1,  -- centro_trabajo
+    000201,  -- puesto
+    'Gerente de tienda de ropa', 
+    1  -- directivo
+),
+
+-- Empleado 2: Supervisor en Tiendas Ángel Flores Muebles
+(
+    'Ana', 
+    'Mateos', 
+    'Talonia', 
+    '1985-07-20', 
+    dbo.GenerarRFC('Ana', 'Mateos', 'Talonia', '1985-07-20'),  
+    2,  
+    000202,  
+    'Supervisora de ventas de muebles', 
+    1  
+),
+
+-- Empleado 3: Vendedor en Tiendas Ángel Flores Cajas
+(
+    'Juanito', 
+    'Huertado', 
+    'Rdz', 
+    '1990-11-10', 
+    dbo.GenerarRFC('Juanito', 'Huertado', 'Rdz', '1990-11-10'), 
+    3, 
+    000203,  
+    'Vendedor de cajas', 
+    0  
+),
+
+-- Empleado 4: Encargado en La Primavera Ropa
+(
+    'Ana', 
+    'Ramz', 
+    'Ramos', 
+    '1988-05-25', 
+    dbo.GenerarRFC('Ana', 'Ramz', 'Ramos', '1988-05-25'),  
+    4,  
+    049001,  
+    'Encargada de tienda de ropa', 
+    1
+),
+
+-- Empleado 5: Vendedor en La Primavera Muebles
+(
+    'Roberto', 
+    'Gomez', 
+    'Baños', 
+    '1992-09-05', 
+    dbo.GenerarRFC('Roberto', 'Gomez', 'Baños', '1992-09-05'),  
+    5,  
+    049002,  
+    'Vendedor de muebles', 
+    0  
+);
+-- Ver todos los empleados con su RFC
+SELECT 
+    numero_empleado,
+    nombre,
+    apellido_paterno,
+    apellido_materno,
+    fecha_nacimiento,
+    rfc,
+    centro_trabajo,  
+    puesto,  
+    descripcion_puesto,
+    directivo
+FROM empleados
+ORDER BY numero_empleado;
+DELETE FROM empleados;
+GO
