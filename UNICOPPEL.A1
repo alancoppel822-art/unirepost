@@ -1,0 +1,36 @@
+using System;
+
+namespace UniversidadCoppel
+{
+    internal static class Program
+    {
+        static void Main(string[] args)
+        {
+            // ALAN JESUS PORTILLO BERNAL. A1
+            string nombre;
+            string edad;
+            string fechaNac;
+            string carrera;
+            string cierre;
+
+            Console.WriteLine("Bienvenido a Universidad Coppel/UMI");
+            Console.WriteLine("\ningresa los datos solicitados");
+            Console.Write("\nNombre Completo: ");
+            nombre = Console.ReadLine();
+            Console.Write("Edad: ");
+            edad = Console.ReadLine();
+            Console.Write("Fecha de nacimiento (d/m/a): ");
+            fechaNac = Console.ReadLine();
+            Console.Write("Carrera que deseas cursar: ");
+            carrera = Console.ReadLine();
+
+            Console.WriteLine("\n\nGracias " + nombre + " por formar parte de Universidad Coppel.");
+            Console.WriteLine(nombre);
+            Console.WriteLine(edad + " años");
+            Console.WriteLine(fechaNac);
+            Console.WriteLine(carrera);
+            Console.WriteLine("\n\nPresiona Enter para continuar");
+            cierre = Console.ReadLine();
+        }
+    }
+}
