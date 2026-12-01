@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace WindowsFormsApp3
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void radioButton1_CheckedChanged(object sender, EventArgs e)
+        {
+            CargarEstados();
+        }
+        private void CargarEstados()
+        {
+            string[] estados = new string[]
+            {
+                "Aguascalientes",
+                "Baja California",
+                "Baja California Sur",
+                "Campeche",
+                "Chiapas",
+                "Chihuahua",
+                "Ciudad de México",
+                "Coahuila",
+                "Colima",
+                "Durango",
+                "Estado de México",
+                "Guanajuato",
+                "Guerrero",
+                "Hidalgo",
+                "Jalisco",
+                "Michoacán",
+                "Morelos",
+                "Nayarit",
+                "Nuevo León",
+                "Oaxaca",
+                "Puebla",
+                "Querétaro",
+                "Quintana Roo",
+                "San Luis Potosí",
+                "Sinaloa",
+                "Sonora",
+                "Tabasco",
+                "Tamaulipas",
+                "Tlaxcala",
+                "Veracruz",
+                "Yucatán",
+                "Zacatecas"
+            };
+
+            lstEstados.Items.AddRange(estados);
+        }
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtNombre.Text))
+            {
+                MessageBox.Show("Por favor ingresa el nombre completo.",
+                    "Campo requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombre.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtFechaNacimiento.Text))
+            {
+                MessageBox.Show("Por favor ingresa la fecha de nacimiento.",
+                    "Campo requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtFechaNacimiento.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtDireccion.Text))
+            {
+                MessageBox.Show("Por favor ingresa la dirección.",
+                    "Campo requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtDireccion.Focus();
+                return;
+            }
+
+            if (lstEstados.SelectedIndex == -1)
+            {
+                MessageBox.Show("Por favor selecciona un estado.",
+                    "Campo requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                lstEstados.Focus();
+                return;
+            }
+
+            if (!rbMatutino.Checked && !rbVespertino.Checked)
+            {
+                MessageBox.Show("Por favor selecciona un horario.",
+                    "Campo requerido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string horario = rbMatutino.Checked ? "Matutino" : "Vespertino";
+
+            string resumen =
+                "EXPEDIENTE DEL ALUMNO\n\n" +
+                $"Nombre completo: {txtNombre.Text}\n" +
+                $"Fecha de nacimiento: {txtFechaNacimiento.Text}\n" +
+                $"Dirección: {txtDireccion.Text}\n" +
+                $"Estado: {lstEstados.SelectedItem}\n" +
+                $"Horario: {horario}\n\n" +
+                "Expediente guardado correctamente.";
+
+            MessageBox.Show(resumen, "Expediente guardado",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+}
+
