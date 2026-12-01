@@ -1,0 +1,73 @@
+using System;
+using System.Windows.Forms;
+
+namespace Actv2MENU
+{
+    public partial class Operaciones : Form
+    {
+        public Operaciones()
+        {
+            InitializeComponent();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Operaciones_Load(object sender, EventArgs e)
+        {
+        }
+             private bool ValidarNumeros(out double n1, out double n2)
+        {
+            n1 = n2 = 0;
+            if (!double.TryParse(txtNum1.Text, out n1) ||
+                !double.TryParse(txtNum2.Text, out n2))
+            {
+                MessageBox.Show("Ingrese números válidos.", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            return true;
+        }
+
+        private void btnSumar_Click(object sender, EventArgs e)
+        {
+            if (ValidarNumeros(out double a, out double b))
+                lblResultado.Text = "Resultado: " + (a + b);
+        }
+
+        private void btnRestar_Click(object sender, EventArgs e)
+        {
+            if (ValidarNumeros(out double a, out double b))
+                lblResultado.Text = "Resultado: " + (a - b);
+        }
+
+        private void btnMultiplicar_Click(object sender, EventArgs e)
+        {
+            if (ValidarNumeros(out double a, out double b))
+                lblResultado.Text = "Resultado: " + (a * b);
+        }
+
+        private void btnDividir_Click(object sender, EventArgs e)
+        {
+            if (ValidarNumeros(out double a, out double b))
+            {
+                if (b == 0)
+                {
+                    MessageBox.Show("No se puede dividir entre cero.", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                lblResultado.Text = "Resultado: " + (a / b);
+            }
+        }
+
+        private void btnRegresar_Click(object sender, EventArgs e)
+        {
+            Menu frm = new Menu();
+            frm.Show();
+            this.Close();
+        }
+    }
+}
