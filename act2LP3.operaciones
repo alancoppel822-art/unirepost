@@ -1,0 +1,41 @@
+using System;
+using System.Windows.Forms;
+
+namespace Actv2MENU
+{
+    public partial class InfoPersonal : Form
+    {
+        public InfoPersonal()
+        {
+            InitializeComponent();
+        }
+
+        private void txtNombre_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox2_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void InfoPersonal_Load(object sender, EventArgs e)
+        {
+        } 
+
+        private void btnRegresar1_Click(object sender, EventArgs e)
+        {
+            Menu frm = new Menu();
+            frm.Show();
+            this.Close();
+        }
+
+        private void btnRegresar2_Click(object sender, EventArgs e)
+        {
+            Menu frm = new Menu();
+            frm.Show();
+            this.Close();
+        }
+    }
+}
