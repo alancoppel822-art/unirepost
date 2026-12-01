@@ -1,0 +1,42 @@
+using System;
+using System.Windows.Forms;
+
+namespace Actv2MENU
+{
+    public partial class Saludo : Form
+    {
+        public Saludo()
+        {
+            InitializeComponent();
+        }
+
+        private void Saludo_Load(object sender, EventArgs e)
+        {
+        }
+private void btnSaludar_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtNombre.Text))
+            {
+                MessageBox.Show("Por favor ingrese un nombre.", "Aviso",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtNombre.Focus();
+                return;
+            }
+
+            MessageBox.Show($"Hola {txtNombre.Text}, ¿Qué tal va tu día?",
+                "Saludo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnRegresar_Click(object sender, EventArgs e)
+        {
+            Menu frm = new Menu();
+            frm.Show();
+            this.Close();
+        }
+
+        private void btnRegresar_Click_1(object sender, EventArgs e)
+        {
+
+        }
+    }
+}
